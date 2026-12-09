@@ -73,6 +73,8 @@ async function rebuildManifest() {
 async function main() {
   const config = JSON.parse(await fs.readFile(CONFIG_PATH, 'utf8'));
   if (!config.topic) { throw new Error('config.json 缺少 topic'); }
+  const manifestPath = path.join(MEDIA_ROOT, 'manifest.json');
+  const hadManifest = existsSync(manifestPath);
   const endpoint = `${String(config.queueUrl || 'https://ntfy.sh').replace(/\/+$/, '')}/${encodeURIComponent(config.topic)}/json?poll=1&since=72h`;
   const response = await fetch(endpoint, { headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(90000) });
   if (!response.ok) { throw new Error(`队列读取失败 ${response.status}`); }
@@ -107,7 +109,9 @@ async function main() {
       console.warn(`归档失败，保留队列等待重试：${record.id} ${error.message}`);
     }
   }
-  const total = await rebuildManifest();
+  const total = added > 0 || !hadManifest
+    ? await rebuildManifest()
+    : (JSON.parse(await fs.readFile(manifestPath, 'utf8')).count || 0);
   console.log(`归档完成：新增 ${added}，跳过 ${skipped}，相册共 ${total} 条。`);
 }
 
