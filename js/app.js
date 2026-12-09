@@ -7,7 +7,7 @@ import {
   encryptJson,
   importAesKey,
   loginWithPassword,
-} from './crypto.js?v=dd0a3ff0d8ce';
+} from './crypto.js?v=ffd004482430';
 import {
   addPendingRecord,
   makeRecord,
@@ -15,7 +15,7 @@ import {
   publishQueue,
   readPendingRecords,
   uploadEncryptedBlob,
-} from './queue.js?v=dd0a3ff0d8ce';
+} from './queue.js?v=ffd004482430';
 
 const SESSION_KEY = 'youyou_session_v1';
 const MAX_STORY = 500;
@@ -503,18 +503,29 @@ function observeImage(image, record, kind) {
 }
 
 async function fetchEncryptedPayload(payload) {
-  const response = await fetch(payload.url, { cache: 'force-cache' });
-  if (!response.ok) { throw new Error(`照片读取失败（${response.status}）`); }
-  const body = await response.text();
-  let data = body;
-  try {
-    const parsed = JSON.parse(body);
-    data = parsed.data;
-  } catch (error) {
-    // Keep compatibility with a raw base64 payload.
+  let lastError = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const response = await fetch(payload.url, { cache: 'no-store' });
+      if (!response.ok) { throw new Error(`照片读取失败（${response.status}）`); }
+      const body = await response.text();
+      let data = body;
+      try {
+        const parsed = JSON.parse(body);
+        data = parsed.data;
+      } catch (error) {
+        // Keep compatibility with a raw base64 payload.
+      }
+      if (!data) { throw new Error('照片数据不完整'); }
+      return await decryptBytes({ iv: payload.iv, data }, state.albumKey);
+    } catch (error) {
+      lastError = error;
+      if (attempt < 2) {
+        await new Promise((ready) => setTimeout(ready, 700 * (attempt + 1)));
+      }
+    }
   }
-  if (!data) { throw new Error('照片数据不完整'); }
-  return decryptBytes({ iv: payload.iv, data }, state.albumKey);
+  throw lastError || new Error('照片读取失败');
 }
 
 async function loadCardImage(image, record, kind) {
