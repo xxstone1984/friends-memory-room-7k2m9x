@@ -16,7 +16,10 @@ function safeRecord(record) {
     if (!item || typeof item.url !== 'string' || typeof item.iv !== 'string') { return false; }
     try {
       const url = new URL(item.url);
-      if (url.protocol !== 'https:' || url.hostname !== 'litter.catbox.moe') { return false; }
+      if (url.protocol !== 'https:') { return false; }
+      if (url.hostname === 'litter.catbox.moe') { continue; }
+      if (url.hostname === 'ntfy.sh' && url.pathname.startsWith('/file/')) { continue; }
+      return false;
     } catch (error) { return false; }
   }
   return Boolean(record.meta && typeof record.meta.iv === 'string' && typeof record.meta.data === 'string');
@@ -112,4 +115,5 @@ main().catch((error) => {
   console.error(error);
   process.exit(1);
 });
+
 

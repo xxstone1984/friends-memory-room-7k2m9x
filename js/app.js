@@ -7,15 +7,15 @@ import {
   encryptJson,
   importAesKey,
   loginWithPassword,
-} from './crypto.js?v=ffd004482430';
+} from './crypto.js?v=80fba7f29e02';
 import {
   addPendingRecord,
   makeRecord,
   preparePhoto,
   publishQueue,
   readPendingRecords,
-  uploadEncryptedBlob,
-} from './queue.js?v=ffd004482430';
+  uploadEncryptedBlobWithFallback,
+} from './queue.js?v=80fba7f29e02';
 
 const SESSION_KEY = 'youyou_session_v1';
 const MAX_STORY = 500;
@@ -140,7 +140,9 @@ function isSafeMediaUrl(value) {
   if (/^media\/records\/[a-z0-9-]+\.(bin|json)$/i.test(value)) { return true; }
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && url.hostname === 'litter.catbox.moe';
+    if (url.protocol !== 'https:') { return false; }
+    if (url.hostname === 'litter.catbox.moe') { return true; }
+    return url.hostname === 'ntfy.sh' && url.pathname.startsWith('/file/');
   } catch (error) {
     return false;
   }
@@ -691,15 +693,27 @@ async function handleUpload(event) {
     setProgress('正在上传照片', 28);
     const photoFile = new Blob([JSON.stringify({ data: encryptedPhoto.data })], { type: 'application/json' });
     const thumbFile = new Blob([JSON.stringify({ data: encryptedThumb.data })], { type: 'application/json' });
-    const photoUrl = await uploadEncryptedBlob(photoFile, state.config, (fraction) => {
+    const photoUpload = await uploadEncryptedBlobWithFallback(photoFile, state.config, (fraction) => {
       setProgress('正在上传照片', 30 + fraction * 34);
     });
-    const thumbUrl = await uploadEncryptedBlob(thumbFile, state.config, (fraction) => {
-      setProgress('正在上传缩略图', 64 + fraction * 12);
-    });
+    let thumbUrl = photoUpload.url;
+    let thumbIv = encryptedPhoto.iv;
+    if (photoUpload.transport === 'litterbox') {
+      try {
+        const thumbUpload = await uploadEncryptedBlobWithFallback(thumbFile, state.config, (fraction) => {
+          setProgress('正在上传缩略图', 64 + fraction * 12);
+        });
+        thumbUrl = thumbUpload.url;
+        thumbIv = encryptedThumb.iv;
+      } catch (error) {
+        setProgress('缩略图改用原图代替', 76);
+      }
+    } else {
+      setProgress('备用通道已接住照片', 76);
+    }
     const rawRecord = makeRecord({
       photo: {
-        url: photoUrl,
+        url: photoUpload.url,
         iv: encryptedPhoto.iv,
         type: 'image/jpeg',
         width: prepared.width,
@@ -707,7 +721,7 @@ async function handleUpload(event) {
       },
       thumb: {
         url: thumbUrl,
-        iv: encryptedThumb.iv,
+        iv: thumbIv,
         type: 'image/jpeg',
       },
       meta: encryptedMeta,
@@ -797,6 +811,7 @@ async function boot() {
 }
 
 boot();
+
 
 
 

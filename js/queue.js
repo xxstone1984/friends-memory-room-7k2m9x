@@ -68,7 +68,7 @@ export async function preparePhoto(file) {
   };
 }
 
-export function uploadEncryptedBlob(blob, config, onProgress = () => {}) {
+export function uploadEncryptedBlob(blob, config, onProgress = () => {}, timeoutMs = 25000) {
   return new Promise((resolve, reject) => {
     const endpoint = config.uploadUrl || 'https://litterbox.catbox.moe/resources/internals/api.php';
     const form = new FormData();
@@ -77,7 +77,7 @@ export function uploadEncryptedBlob(blob, config, onProgress = () => {}) {
     form.append('fileToUpload', blob, `${crypto.randomUUID()}.bin`);
     const request = new XMLHttpRequest();
     request.open('POST', endpoint, true);
-    request.timeout = 120000;
+    request.timeout = timeoutMs;
     request.upload.addEventListener('progress', (event) => {
       if (event.lengthComputable) {
         onProgress(Math.min(1, event.loaded / event.total));
@@ -89,12 +89,51 @@ export function uploadEncryptedBlob(blob, config, onProgress = () => {}) {
         resolve(text);
         return;
       }
-      reject(new Error(`临时存放失败（${request.status}）`));
+      reject(new Error(`猫箱通道返回 ${request.status}`));
     });
-    request.addEventListener('error', () => reject(new Error('网络中断，临时存放失败')));
-    request.addEventListener('timeout', () => reject(new Error('临时存放超时，请重试')));
+    request.addEventListener('error', () => reject(new Error('猫箱通道无法连接')));
+    request.addEventListener('timeout', () => reject(new Error('猫箱通道超时')));
     request.send(form);
   });
+}
+
+export async function uploadEncryptedBlobToNtfy(blob, config) {
+  const queueUrl = String(config.queueUrl || 'https://ntfy.sh').replace(/\/+$/, '');
+  const topic = String(config.topic || '').trim();
+  if (!topic) { throw new Error('相册队列未配置'); }
+  const response = await fetch(`${queueUrl}/${encodeURIComponent(topic)}`, {
+    method: 'PUT',
+    headers: {
+      'Filename': `${crypto.randomUUID()}.bin`,
+      'Content-Type': 'application/octet-stream',
+      'Cache-Control': 'no-cache',
+    },
+    body: blob,
+  });
+  if (!response.ok) { throw new Error(`备用通道返回 ${response.status}`); }
+  const payload = await response.json();
+  const url = payload && payload.attachment && payload.attachment.url;
+  if (!/^https:\/\/ntfy\.sh\/file\/[A-Za-z0-9._-]+$/.test(String(url || ''))) {
+    throw new Error('备用通道没有返回文件地址');
+  }
+  return url;
+}
+
+export async function uploadEncryptedBlobWithFallback(blob, config, onProgress = () => {}) {
+  let primaryError = null;
+  try {
+    const url = await uploadEncryptedBlob(blob, config, onProgress, 25000);
+    return { url, transport: 'litterbox' };
+  } catch (error) {
+    primaryError = error;
+  }
+  onProgress(1);
+  try {
+    const url = await uploadEncryptedBlobToNtfy(blob, config);
+    return { url, transport: 'ntfy' };
+  } catch (fallbackError) {
+    throw new Error(`两条上传通道都失败：${primaryError.message}；${fallbackError.message}`);
+  }
 }
 
 export async function publishQueue(record, config) {
