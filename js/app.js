@@ -7,7 +7,7 @@ import {
   encryptJson,
   importAesKey,
   loginWithPassword,
-} from './crypto.js?v=80fba7f29e02';
+} from './crypto.js?v=4ecdd9a623ff';
 import {
   addPendingRecord,
   makeRecord,
@@ -15,7 +15,7 @@ import {
   publishQueue,
   readPendingRecords,
   uploadEncryptedBlobWithFallback,
-} from './queue.js?v=80fba7f29e02';
+} from './queue.js?v=4ecdd9a623ff';
 
 const SESSION_KEY = 'youyou_session_v1';
 const MAX_STORY = 500;
