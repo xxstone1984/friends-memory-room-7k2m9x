@@ -30,13 +30,22 @@ async function atomicWrite(file, data) {
 }
 
 async function download(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(120000) });
-  if (!response.ok) { throw new Error(`下载失败 ${response.status}`); }
-  const declared = Number(response.headers.get('content-length') || 0);
-  if (declared > MAX_BYTES) { throw new Error('文件超过 30MB'); }
-  const buffer = Buffer.from(await response.arrayBuffer());
-  if (buffer.length > MAX_BYTES) { throw new Error('文件超过 30MB'); }
-  return buffer;
+  let lastError = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(120000) });
+      if (!response.ok) { throw new Error(`下载失败 ${response.status}`); }
+      const declared = Number(response.headers.get('content-length') || 0);
+      if (declared > MAX_BYTES) { throw new Error('文件超过 30MB'); }
+      const buffer = Buffer.from(await response.arrayBuffer());
+      if (buffer.length > MAX_BYTES) { throw new Error('文件超过 30MB'); }
+      return buffer;
+    } catch (error) {
+      lastError = error;
+      if (attempt < 2) { await new Promise((ready) => setTimeout(ready, 1200 * (attempt + 1))); }
+    }
+  }
+  throw lastError;
 }
 
 async function rebuildManifest() {
@@ -103,3 +112,4 @@ main().catch((error) => {
   console.error(error);
   process.exit(1);
 });
+
