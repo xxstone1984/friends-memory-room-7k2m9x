@@ -1,6 +1,73 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T09:43:17.845Z",
-  "count": 0,
-  "records": []
+  "updatedAt": "2026-12-09T10:12:33.134Z",
+  "count": 3,
+  "records": [
+    {
+      "v": 1,
+      "id": "mxfyl77y307c3b9972b54e7a9ff2",
+      "createdAt": "2026-12-09T10:01:55.918Z",
+      "photo": {
+        "url": "media/records/mxfyl77y307c3b9972b54e7a9ff2-photo.bin",
+        "iv": "UruVwADTueVrX67v",
+        "type": "image/jpeg",
+        "width": 900,
+        "height": 1600
+      },
+      "thumb": {
+        "url": "media/records/mxfyl77y307c3b9972b54e7a9ff2-thumb.bin",
+        "iv": "UruVwADTueVrX67v",
+        "type": "image/jpeg"
+      },
+      "meta": {
+        "iv": "ksKPrKMBlUd/ipuZ",
+        "data": "xpf/0reDr0P+YCQBNVJmXTZnp0OCk74cJGVgv8PovfBSEt2lLyYFFMxylFV++rRv2U9LWCX6kBuJWSqntSyt/nOV/CqyQs0vUiMvMks+IiJo7bv56AVU3D2ffJrauUZfzQhD"
+      },
+      "archivedAt": "2026-12-09T10:12:33.126Z"
+    },
+    {
+      "v": 1,
+      "id": "mxfxqsm230e7e93cf44e44a5a092",
+      "createdAt": "2026-12-09T09:38:17.306Z",
+      "photo": {
+        "url": "media/records/mxfxqsm230e7e93cf44e44a5a092-photo.bin",
+        "iv": "En0jQiy0rgjE9aCq",
+        "type": "image/jpeg",
+        "width": 736,
+        "height": 1600
+      },
+      "thumb": {
+        "url": "media/records/mxfxqsm230e7e93cf44e44a5a092-thumb.bin",
+        "iv": "En0jQiy0rgjE9aCq",
+        "type": "image/jpeg"
+      },
+      "meta": {
+        "iv": "H+4Sopi1tEsPKNQ7",
+        "data": "qPYxj6qznOXUqS2NHQgIfsL+ArTDIWgt2NWZU4Fk0BtSCAR1hfybsYn/K4+uLRJFqP/6donwwdYlA/zBDrW4XSA21WWE2CHtxm9A1Y7G9ukE+S4KNjYCXiQqC2cPMHrF9B2niUYsoP8o"
+      },
+      "archivedAt": "2026-12-09T10:12:05.409Z"
+    },
+    {
+      "v": 1,
+      "id": "mxfxdggwb7da8dd019bb44f093e6",
+      "createdAt": "2026-12-09T09:27:55.040Z",
+      "photo": {
+        "url": "media/records/mxfxdggwb7da8dd019bb44f093e6-photo.bin",
+        "iv": "o+HJRo4z9qsd9cPK",
+        "type": "image/jpeg",
+        "width": 1022,
+        "height": 1022
+      },
+      "thumb": {
+        "url": "media/records/mxfxdggwb7da8dd019bb44f093e6-thumb.bin",
+        "iv": "JQQ7ay0NJ4E2/5J3",
+        "type": "image/jpeg"
+      },
+      "meta": {
+        "iv": "I3RxxOmSPnD4uDKQ",
+        "data": "uEOgn2VPMDdNNIXdpJSAfWedMoB1ekEQ5FS+tk16P4EpiW+MXFDlNANQoHmEmb1BZSrt/C/2pmTyfS/NVYgpfNLy2qmuhuywH3Js/Je35e+3krPsX/QmWqZGNrl4heL+W/K+KTAp"
+      },
+      "archivedAt": "2026-12-09T10:11:54.884Z"
+    }
+  ]
 }

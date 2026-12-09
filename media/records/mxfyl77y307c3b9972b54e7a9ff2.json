@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "id": "mxfyl77y307c3b9972b54e7a9ff2",
+  "createdAt": "2026-12-09T10:01:55.918Z",
+  "photo": {
+    "url": "media/records/mxfyl77y307c3b9972b54e7a9ff2-photo.bin",
+    "iv": "UruVwADTueVrX67v",
+    "type": "image/jpeg",
+    "width": 900,
+    "height": 1600
+  },
+  "thumb": {
+    "url": "media/records/mxfyl77y307c3b9972b54e7a9ff2-thumb.bin",
+    "iv": "UruVwADTueVrX67v",
+    "type": "image/jpeg"
+  },
+  "meta": {
+    "iv": "ksKPrKMBlUd/ipuZ",
+    "data": "xpf/0reDr0P+YCQBNVJmXTZnp0OCk74cJGVgv8PovfBSEt2lLyYFFMxylFV++rRv2U9LWCX6kBuJWSqntSyt/nOV/CqyQs0vUiMvMks+IiJo7bv56AVU3D2ffJrauUZfzQhD"
+  },
+  "archivedAt": "2026-12-09T10:12:33.126Z"
+}
