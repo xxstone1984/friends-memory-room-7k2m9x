@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "salt": "23v6R+K6gWPp8XJnHpj4eA==",
+  "iterations": 310000,
+  "verifier": "8bMBpd82B8Ue8yFLlyM3Dk28dUlWSTS54ACnJGbiF44=",
+  "wrappedKey": {
+    "iv": "Oqk/PBpvrahjVj/V",
+    "data": "gmN0QHmrbvovY7xLO730hsmh6eq82Id+BCaplGXBzrE5Lee08e5FUzcWQuXMPeH0"
+  },
+  "topic": "yy-b91b9fa7fb12283147fe9c21",
+  "queueUrl": "https://ntfy.sh",
+  "uploadUrl": "https://litterbox.catbox.moe/resources/internals/api.php",
+  "publicUrl": "https://xxstone1984.github.io/friends-memory-room-7k2m9x/",
+  "repoUrl": "https://github.com/xxstone1984/friends-memory-room-7k2m9x",
+  "createdAt": "2026-12-09T09:03:59.535Z"
+}

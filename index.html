@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="友友圈圈：朋友之间的小范围记忆相册。扫码进入，用暗号翻开我们的照片和故事。" />
+    <meta name="theme-color" content="#f4ecdf" />
+    <meta name="color-scheme" content="light" />
+    <meta name="robots" content="noindex,nofollow,noarchive,nosnippet" />
+    <meta name="referrer" content="no-referrer" />
+    <title>友友圈圈 · 把今天留在这里</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=8e2a6fe5c1e7" />
+  </head>
+  <body>
+    <div class="paper-grain" aria-hidden="true"></div>
+
+    <section class="login-view" id="loginView" aria-labelledby="loginTitle">
+      <div class="login-brand">
+        <span class="brand-stamp" aria-hidden="true">友</span>
+        <span>友友圈圈</span>
+      </div>
+      <div class="login-layout">
+        <div class="login-story">
+          <p class="eyebrow">OUR LITTLE MEMORY ROOM</p>
+          <h1 id="loginTitle">把今天，<br /><em>留在这里。</em></h1>
+          <p class="login-lede">
+            一间只属于朋友的记忆小屋。照片会旧，头像会换，<br class="desktop-only" />
+            但一起笑过的那天，可以一直住在这里。
+          </p>
+          <div class="login-doodle" aria-hidden="true">
+            <span class="doodle-circle"></span>
+            <span class="doodle-line"></span>
+            <span class="doodle-star">✦</span>
+            <span class="doodle-caption">friends, forever-ish.</span>
+          </div>
+        </div>
+
+        <form class="pass-card" id="loginForm" autocomplete="off">
+          <span class="tape tape-left" aria-hidden="true"></span>
+          <span class="tape tape-right" aria-hidden="true"></span>
+          <p class="pass-kicker">FRIENDS ONLY</p>
+          <h2>今天的暗号</h2>
+          <p class="pass-help">六个数字，只有我们知道。</p>
+          <label class="sr-only" for="passcode">输入六位暗号</label>
+          <input
+            id="passcode"
+            class="pass-input"
+            type="password"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="6"
+            placeholder="••••••"
+            autocomplete="current-password"
+            required
+          />
+          <p class="form-error" id="loginError" role="alert"></p>
+          <button class="primary-btn wide" id="loginBtn" type="submit">
+            <span>翻开相册</span><span aria-hidden="true">↗</span>
+          </button>
+          <p class="pass-foot">没有暗号？去问问带你来的那个人。</p>
+        </form>
+      </div>
+      <p class="login-corner">EST. 2026 · 只收朋友，不收陌生人</p>
+    </section>
+
+    <div class="memory-app" id="memoryApp" hidden>
+      <header class="site-header" id="siteHeader">
+        <a class="brand" href="#top" aria-label="回到顶部">
+          <span class="brand-stamp" aria-hidden="true">友</span>
+          <span class="brand-text">
+            <strong>友友圈圈</strong>
+            <small>OUR LITTLE MEMORY ROOM</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="页面导航">
+          <a href="#wall">照片墙</a>
+          <a href="#timeline">时间线</a>
+          <a href="#about">关于</a>
+        </nav>
+        <div class="header-actions">
+          <button class="ghost-btn compact" id="refreshBtn" type="button" title="刷新照片墙">刷新</button>
+          <button class="primary-btn compact" id="openUploadBtn" type="button">＋ 放一张照片</button>
+        </div>
+      </header>
+
+      <main id="top">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">MEMORIES ARE BETTER TOGETHER</p>
+            <h1>朋友在，<br /><em>日子就有回声。</em></h1>
+            <p class="hero-lede">
+              把聚会里的笑声、鬼脸、碰杯和没来得及说完的话，<br class="desktop-only" />
+              一张一张放进来。以后想念的时候，就回来翻一页。
+            </p>
+            <div class="hero-cta">
+              <button class="primary-btn" id="heroUploadBtn" type="button">放进今天的照片</button>
+              <a class="text-link" href="#wall">先看看大家放了什么 <span aria-hidden="true">↓</span></a>
+            </div>
+            <dl class="hero-stats" id="heroStats" aria-label="相册统计">
+              <div><dt id="statMemories">0</dt><dd>页记忆</dd></div>
+              <div><dt id="statFriends">0</dt><dd>位朋友</dd></div>
+              <div><dt id="statDays">1</dt><dd>天故事</dd></div>
+            </dl>
+          </div>
+          <div class="hero-collage" id="heroCollage" aria-hidden="true">
+            <span class="collage-tape tape-a"></span>
+            <span class="collage-tape tape-b"></span>
+            <div class="collage-card card-a"><span>今天也要<br />一起浪费<br />好时光。</span></div>
+            <div class="collage-card card-b"><span class="collage-star">✦</span><small>our people</small></div>
+            <div class="collage-card card-c"><span>照片会记得<br />我们笑得多大声</span></div>
+          </div>
+        </section>
+
+        <section class="featured-section" id="featuredSection" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">LATEST PAGE</p>
+              <h2>最近翻开的一页</h2>
+            </div>
+            <span class="section-note" id="featuredDate"></span>
+          </div>
+          <article class="featured-card" id="featuredCard"></article>
+        </section>
+
+        <section class="wall-section" id="wall" aria-labelledby="wallTitle">
+          <div class="section-heading wall-heading">
+            <div>
+              <p class="section-kicker">THE WALL OF US</p>
+              <h2 id="wallTitle">我们的照片墙</h2>
+            </div>
+            <div class="wall-tools">
+              <label class="search-wrap" for="searchInput">
+                <span aria-hidden="true">⌕</span>
+                <input id="searchInput" type="search" placeholder="找一句话、一个人、一次聚会" autocomplete="off" />
+              </label>
+              <select id="eventFilter" aria-label="按聚会筛选">
+                <option value="">所有聚会</option>
+              </select>
+            </div>
+          </div>
+          <div class="wall-grid" id="galleryGrid"></div>
+          <div class="empty-wall" id="emptyWall" hidden>
+            <span class="empty-mark" aria-hidden="true">✦</span>
+            <h3>这面墙还空着</h3>
+            <p>第一张照片，就从今天开始吧。</p>
+            <button class="primary-btn" type="button" data-open-upload>放第一张照片</button>
+          </div>
+          <div class="no-match" id="noMatch" hidden>
+            <p>没有找到这一页。换个词试试？</p>
+            <button class="text-link" id="clearFilterBtn" type="button">清除筛选</button>
+          </div>
+        </section>
+
+        <section class="timeline-section" id="timeline" aria-labelledby="timelineTitle">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">OUR TIMELINE</p>
+              <h2 id="timelineTitle">我们一起走过的日子</h2>
+            </div>
+            <p class="section-note">按月份收好，每一页都有出处。</p>
+          </div>
+          <div class="timeline" id="timelineList"></div>
+        </section>
+
+        <section class="about-section" id="about" aria-labelledby="aboutTitle">
+          <div class="about-card">
+            <span class="tape tape-center" aria-hidden="true"></span>
+            <p class="section-kicker">A NOTE FROM THE HOST</p>
+            <h2 id="aboutTitle">为什么要有「友友圈圈」？</h2>
+            <p>
+              因为群聊会沉底，手机相册会满，很多很好的瞬间最后都找不到了。
+              这里不追求点赞，也不公开给陌生人看，只把朋友们放在一起的日子，认真收好。
+            </p>
+            <div class="about-rules">
+              <span>只给朋友看</span>
+              <span>照片加密存放</span>
+              <span>随时回来翻</span>
+            </div>
+          </div>
+          <div class="about-side">
+            <p class="section-kicker">THE SMALL PRINT</p>
+            <p>照片和文字会在你的手机上加密后再上传，最终存放在我们自己的相册仓库里。</p>
+            <p>请不要上传身份证、住址、车牌、病历等敏感信息。这里装回忆，不装麻烦。</p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-brand">
+          <span class="brand-stamp small" aria-hidden="true">友</span>
+          <span><strong>友友圈圈</strong><small>把今天留在这里</small></span>
+        </div>
+        <p>FRIENDS · LAUGHTER · A LITTLE FOREVER</p>
+        <button class="text-btn" id="lockBtn" type="button">收起相册</button>
+      </footer>
+    </div>
+
+    <dialog class="upload-dialog" id="uploadDialog" aria-labelledby="uploadTitle">
+      <form method="dialog" class="dialog-shell" id="uploadForm">
+        <div class="dialog-head">
+          <div>
+            <p class="section-kicker">ADD A MEMORY</p>
+            <h2 id="uploadTitle">放进一页新的记忆</h2>
+          </div>
+          <button class="icon-btn" type="button" id="closeUploadBtn" aria-label="关闭上传窗口">×</button>
+        </div>
+
+        <div class="upload-layout">
+          <label class="photo-drop" id="photoDrop" for="photoInput">
+            <input id="photoInput" type="file" accept="image/*" hidden />
+            <div class="drop-placeholder" id="dropPlaceholder">
+              <span class="drop-icon" aria-hidden="true">＋</span>
+              <strong>选一张今天的照片</strong>
+              <small>会压缩后加密，原图不会直接公开</small>
+            </div>
+            <img id="photoPreview" alt="即将上传的照片预览" hidden />
+            <span class="change-photo" id="changePhoto" hidden>换一张</span>
+          </label>
+
+          <div class="upload-fields">
+            <label class="field-label" for="authorInput">怎么称呼你</label>
+            <input class="field-input" id="authorInput" name="author" maxlength="20" placeholder="比如：阿圆" required />
+
+            <label class="field-label" for="eventInput">这次聚会叫什么 <span>选填</span></label>
+            <input class="field-input" id="eventInput" name="event" maxlength="30" placeholder="比如：冬天的第一顿火锅" />
+
+            <label class="field-label" for="storyInput">说点什么 <span id="storyCount">0/500</span></label>
+            <textarea class="field-input story-input" id="storyInput" name="story" maxlength="500" rows="5" placeholder="那天的风、桌上的菜、谁笑得最大声……" required></textarea>
+            <p class="form-error" id="uploadError" role="alert"></p>
+
+            <div class="upload-progress" id="uploadProgress" hidden>
+              <div class="progress-copy"><span id="progressLabel">正在整理照片</span><span id="progressPercent">0%</span></div>
+              <div class="progress-bar"><i id="progressFill"></i></div>
+            </div>
+
+            <button class="primary-btn wide upload-submit" id="uploadSubmitBtn" type="submit">
+              <span>把它放进相册</span><span aria-hidden="true">↗</span>
+            </button>
+            <p class="upload-foot">上传后通常 1–3 分钟出现在照片墙；照片会在手机上先加密。</p>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="detail-dialog" id="detailDialog" aria-labelledby="detailAuthor">
+      <div class="detail-shell">
+        <button class="icon-btn detail-close" id="closeDetailBtn" type="button" aria-label="关闭照片">×</button>
+        <div class="detail-photo-wrap">
+          <div class="detail-loading" id="detailLoading">正在翻开这一页…</div>
+          <img id="detailImage" alt="" hidden />
+        </div>
+        <div class="detail-copy">
+          <p class="section-kicker" id="detailEvent">OUR MEMORY</p>
+          <h2 id="detailAuthor">朋友</h2>
+          <p class="detail-date" id="detailDate"></p>
+          <p class="detail-story" id="detailStory"></p>
+          <div class="detail-actions">
+            <button class="ghost-btn compact" id="downloadPhotoBtn" type="button">保存这张照片</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="js/app.js?v=8e2a6fe5c1e7"></script>
+  </body>
+</html>
