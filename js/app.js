@@ -7,7 +7,7 @@ import {
   encryptJson,
   importAesKey,
   loginWithPassword,
-} from './crypto.js?v=cbd8952b9e96';
+} from './crypto.js?v=1dd897154e6d';
 import {
   addPendingRecord,
   makeRecord,
@@ -15,7 +15,7 @@ import {
   publishQueue,
   readPendingRecords,
   uploadEncryptedBlobWithFallback,
-} from './queue.js?v=cbd8952b9e96';
+} from './queue.js?v=1dd897154e6d';
 
 const SESSION_KEY = 'youyou_session_v1';
 const MAX_STORY = 500;
@@ -32,10 +32,13 @@ const state = {
   previewUrl: '',
   currentRecord: null,
   submitting: false,
+  syncing: false,
   toastTimer: 0,
   objectUrls: new Set(),
   observer: null,
 };
+
+let syncTimer = 0;
 
 const dom = {};
 
@@ -162,6 +165,36 @@ function validRecord(record) {
   );
 }
 
+async function fetchQueueRecords() {
+  const queueUrl = String(state.config && state.config.queueUrl || '').replace(/\/+$/, '');
+  const topic = String(state.config && state.config.topic || '').trim();
+  if (!queueUrl || !topic) { return []; }
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 8000);
+  let text = '';
+  try {
+    const response = await fetch(`${queueUrl}/${encodeURIComponent(topic)}/json?poll=1&since=24h`, {
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    if (!response.ok) { throw new Error(`云端队列读取失败（${response.status}）`); }
+    text = await response.text();
+  } finally {
+    window.clearTimeout(timer);
+  }
+  const records = [];
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim()) { continue; }
+    let message;
+    try { message = JSON.parse(line); } catch (error) { continue; }
+    if (message.event !== 'message' || !message.message) { continue; }
+    let record;
+    try { record = JSON.parse(message.message); } catch (error) { continue; }
+    if (validRecord(record)) { records.push({ ...record, _live: true }); }
+  }
+  return records;
+}
+
 async function fetchJson(url) {
   const response = await fetch(url, { cache: 'no-store' });
   if (!response.ok) { throw new Error(`读取失败（${response.status}）`); }
@@ -278,24 +311,59 @@ async function decryptRecordMeta(record) {
   }
 }
 
-async function loadRecords() {
+async function loadRecords({ silent = false } = {}) {
   try {
     const manifest = await fetchJson(`media/manifest.json?t=${Date.now()}`);
     const published = Array.isArray(manifest.records) ? manifest.records.filter(validRecord) : [];
     const pending = readPendingRecords().filter(validRecord).map((record) => ({ ...record, _pending: true }));
-    const map = new Map();
-    for (const record of pending) { map.set(record.id, record); }
-    for (const record of published) { map.set(record.id, record); }
-    const rawRecords = [...map.values()].sort((left, right) => (
+    const baseMap = new Map();
+    for (const record of pending) { baseMap.set(record.id, record); }
+    for (const record of published) { baseMap.set(record.id, record); }
+    const baseRecords = [...baseMap.values()].sort((left, right) => (
       new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()
     ));
-    state.records = await Promise.all(rawRecords.map(decryptRecordMeta));
+    state.records = await Promise.all(baseRecords.map(decryptRecordMeta));
+    renderAll();
+
+    let live = [];
+    try {
+      live = await fetchQueueRecords();
+    } catch (error) {
+      if (!silent) { console.warn(error.message); }
+    }
+    if (!live.some((record) => !baseMap.has(record.id))) { return; }
+    const merged = new Map(baseMap);
+    for (const record of live) { merged.set(record.id, record); }
+    for (const record of pending) { merged.set(record.id, record); }
+    for (const record of published) { merged.set(record.id, record); }
+    const mergedRecords = [...merged.values()].sort((left, right) => (
+      new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()
+    ));
+    state.records = await Promise.all(mergedRecords.map(decryptRecordMeta));
     renderAll();
   } catch (error) {
     state.records = [];
     renderAll();
-    showToast(`照片墙读取失败：${error.message}`, 5000);
+    if (!silent) { showToast(`照片墙读取失败：${error.message}`, 5000); }
   }
+}
+
+async function syncLive() {
+  if (!state.albumKey || state.syncing || document.hidden) { return; }
+  state.syncing = true;
+  try {
+    await loadRecords({ silent: true });
+  } finally {
+    state.syncing = false;
+  }
+}
+
+function startLiveSync() {
+  if (syncTimer) { return; }
+  syncTimer = window.setInterval(syncLive, 30000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { syncLive(); }
+  });
 }
 
 function renderAll() {
@@ -807,6 +875,7 @@ function bindEvents() {
 async function boot() {
   cacheDom();
   bindEvents();
+  startLiveSync();
   await loadConfig();
 }
 
