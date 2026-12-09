@@ -7,7 +7,7 @@ import {
   encryptJson,
   importAesKey,
   loginWithPassword,
-} from './crypto.js?v=37aad13ce1dd';
+} from './crypto.js?v=652af3605db1';
 import {
   addPendingRecord,
   makeRecord,
@@ -15,7 +15,7 @@ import {
   publishQueue,
   readPendingRecords,
   uploadEncryptedBlob,
-} from './queue.js?v=37aad13ce1dd';
+} from './queue.js?v=652af3605db1';
 
 const SESSION_KEY = 'youyou_session_v1';
 const MAX_STORY = 500;
@@ -168,7 +168,7 @@ async function fetchJson(url) {
 
 async function loadConfig() {
   try {
-    state.config = await fetchJson('config.json');
+    state.config = await fetchJson('config.json?t=' + Date.now());
     if (!state.config || !state.config.topic || !state.config.wrappedKey) {
       throw new Error('相册配置不完整');
     }
@@ -786,5 +786,6 @@ async function boot() {
 }
 
 boot();
+
 
 
